@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Национальный Банк Казахстана — Online Banking</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
+
+  <style>
+    :root{
+      --bg0: #001F3F; /* Тёмно-синий, вдохновлённый ночным небом Казахстана */
+      --bg1: #003366; /* Глубокий синий */
+      --bg2: #004080; /* Синий с оттенком */
+      --surface: rgba(255,255,255,.06);
+      --surface-strong: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.12);
+
+      --text: #F3F6FF;
+      --muted: rgba(243,246,255,.70);
+
+      --brand: #00BFFF; /* Небесно-голубой, как на флаге Казахстана */
+      --brand2: #FFD700; /* Золотой, как солнце и орёл на флаге */
+      --gold: #F0C66A; /* Сохранён, но может использоваться для акцентов */
+
+      --success: #35D07F;
+      --danger: #FF5C7A;
+
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow-lg: 0 24px 80px rgba(0,0,0,.55);
+      --shadow-md: 0 16px 40px rgba(0,0,0,.45);
+
+      --gradient: linear-gradient(135deg, var(--brand), var(--brand2));
+      --gradient-soft:
+        radial-gradient(1000px 600px at 12% 20%, rgba(0,191,255,.32), transparent 60%),
+        radial-gradient(900px 520px at 88% 30%, rgba(255,215,0,.22), transparent 55%),
+        radial-gradient(700px 520px at 52% 100%, rgba(240,198,106,.18), transparent 65%);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: var(--gradient-soft), linear-gradient(180deg, var(--bg0), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-20%;
+      pointer-events:none;
+      opacity:.10;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      transform: rotate(6deg);
+      mix-blend-mode: overlay;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    .muted{ color: var(--muted); }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(180deg, rgba(0,31,63,.80), rgba(0,31,63,.45)); /* Адаптировано под синий */
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    .topbar{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+    }
+
+    .brand{ display:flex; align-items:center; gap: 12px; min-width: 240px; }
+
+    .brand__mark{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      background: var(--gradient);
+      box-shadow: 0 16px 40px rgba(0,191,255,.30); /* Адаптировано под голубой */
+      display:grid; place-items:center;
+    }
+    .brand__mark i{ color:#001F3F; font-size: 18px; } /* Тёмно-синий для иконки */
+
+    .brand__name{ display:flex; flex-direction:column; line-height:1.1; }
+    .brand__name strong{ font-weight: 700; letter-spacing:.2px; }
+    .brand__name span{ font-size: 12.5px; color: var(--muted); }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size: 12px; font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color: rgba(243,246,255,.82);
+      white-space:nowrap;
+    }
+    .pill i{ color: var(--brand2); } /* Золотой для иконки */
+
+    nav ul{ list-style:none; margin:0; padding:0; display:flex; gap: 10px; align-items:center; }
+    nav a{
+      display:inline-flex;
+      padding: 10px 12px;
+      border-radius: 999px;
+      color: rgba(243,246,255,.82);
+      border: 1px solid transparent;
+      transition: .22s ease;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    nav a:hover{
+      background: rgba(255,255,255,.06);
+      border-color: var(--stroke);
+      transform: translateY(-1px);
+    }
+
+    .shell{ max-width: 1180px; margin: 0 auto; padding: 26px 18px 44px; }
+
+    /* Glass card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow:hidden;
+    }
+    .card__inner{ padding: 26px; }
+
+    /* Layout */
+    .grid{ display:grid; gap: 18px; }
+    .grid.login{ grid-template-columns: 1.05fr .95fr; align-items: stretch; }
+    @media (max-width: 960px){ .grid.login{ grid-template-columns: 1fr; } }
+
+    .hero{
+      position:relative;
+      min-height: 420px;
+      border-radius: var(--radius-xl);
+      overflow:hidden;
+      border: 1px solid var(--stroke);
+      background:
+        radial-gradient(900px 520px at 15% 22%, rgba(0,191,255,.35), transparent 55%),
+        radial-gradient(860px 520px at 82% 18%, rgba(255,215,0,.22), transparent 52%),
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero__inner{
+      padding: 28px;
+      height: 100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap: 18px;
+    }
+
+    .hero h1{
+      font-size: clamp(28px, 3.2vw, 44px);
+      letter-spacing: -0.8px;
+      margin: 0;
+    }
+
+    .statrow{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 520px){ .statrow{ grid-template-columns: 1fr; } }
+
+    .stat{
+      padding: 14px 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .stat b{ display:block; font-size: 16px; }
+    .stat span{ color: var(--muted); font-size: 12.5px; }
+
+    .loginbox h2{ margin: 0 0 14px; font-size: 20px; letter-spacing: -0.2px; }
+    .sub{ margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+
+    /* Form */
+    form{ margin-top: 10px; }
+    .field{ display:flex; flex-direction:column; gap: 8px; margin: 12px 0; }
+
+    label{ font-size: 12.5px; color: rgba(243,246,255,.78); font-weight: 600; }
+
+    .input{
+      display:flex; align-items:center; gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      transition: .22s ease;
+    }
+
+    .input i{ color: rgba(243,246,255,.70); }
+
+    .input:focus-within{
+      border-color: rgba(0,191,255,.55); /* Адаптировано под голубой */
+      box-shadow: 0 0 0 4px rgba(0,191,255,.15);
+      transform: translateY(-1px);
+    }
+
+    input, select{
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    input::placeholder{ color: rgba(243,246,255,.45); font-weight: 500; }
+    select option{ color:#003366; } /* Тёмно-синий для опций */
+
+    .hint{ font-size: 12px; color: rgba(243,246,255,.60); margin-top: 2px; }
+
+    /* Buttons */
+    .btnrow{ display:flex; gap: 10px; margin-top: 16px; }
+
+    .btn{
+      appearance:none;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      cursor:pointer;
+      transition: .22s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+      user-select:none;
+      width: 100%;
+    }
+
+    .btn.primary{
+      background: var(--gradient);
+      color: #001F3F; /* Тёмно-синий текст */
+      box-shadow: 0 16px 44px rgba(0,191,255,.26); /* Адаптировано под голубой */
+    }
+
+    .btn.primary:hover{ transform: translateY(-2px); filter: brightness(1.03); }
+
+    .btn.ghost{
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      color: rgba(243,246,255,.90);
+    }
+
+    .btn.ghost:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,.18); }
+    .btn:active{ transform: translateY(0); }
+
+    /* App */
+    #main-page{ display:none; }
+
+    .app{
+      display:grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){ .app{ grid-template-columns: 1fr; } }
+
+    .sidebar{ position: sticky; top: 88px; }
+    .side{ padding: 18px; }
+
+    .profile{
+      display:flex; align-items:center; justify-content:space-between; gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+    }
+
+    .profile__left{ display:flex; align-items:center; gap: 12px; min-width: 0; }
+
+    .avatar{
+      width: 40px; height: 40px; border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      display:grid; place-items:center;
+      flex: 0 0 auto;
+    }
+
+    .avatar i{ color: rgba(243,246,255,.86); }
+
+    .who{ min-width: 0; display:flex; flex-direction:column; line-height: 1.15; }
+
+    .who b{
+      font-size: 13.5px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 160px;
+    }
+
+    .who span{ font-size: 12px; color: var(--muted); }
+
+    .sidemenu{ margin-top: 14px; display:flex; flex-direction:column; gap: 8px; }
+
+    .sidelink{
+      display:flex; align-items:center; gap: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      color: rgba(243,246,255,.82);
+      transition: .2s ease;
+      font-weight: 650;
+      font-size: 13px;
+    }
+
+    .sidelink i{ width: 18px; color: rgba(243,246,255,.70); }
+
+    .sidelink:hover{
+      background: rgba(255,255,255,.06);
+      border-color: var(--stroke);
+      transform: translateY(-1px);
+    }
+
+    .sidelink.active{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.18);
+    }
+
+    .content .panel{ padding: 20px; }
+
+    .headline{ display:flex; align-items:flex-start; justify-content:space-between; gap: 12px; margin-bottom: 14px; }
+    .headline h2{ margin:0; font-size: 20px; letter-spacing:-0.2px; }
+    .headline p{ margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; max-width: 60ch; }
+
+    .kpis{ display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 1020px){ .kpis{ grid-template-columns: 1fr; } }
+
+    .kpi{ padding: 16px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid var(--stroke); }
+
+    .kpi .top{ display:flex; align-items:center; justify-content:space-between; gap: 10px; margin-bottom: 10px; }
+
+    .kpi .top span{ font-size: 12.5px; color: rgba(243,246,255,.75); font-weight: 700; }
+
+    .kpi .top i{
+      width: 34px; height: 34px;
+      display:grid; place-items:center;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(243,246,255,.85);
+    }
+
+    .amount{ font-size: 30px; letter-spacing: -0.8px; font-weight: 800; }
+    .small{ margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+
+    .tag{
+      display:inline-flex; align-items:center; gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: rgba(243,246,255,.85);
+      white-space:nowrap;
+    }
+
+    .tag.success{ border-color: rgba(53,208,127,.28); background: rgba(53,208,127,.10); }
+    .tag.warning{ border-color: rgba(240,198,106,.28); background: rgba(240,198,106,.10); }
+
+    /* Card */
+    .bankcard{
+      position: relative;
+      height: 210px;
+      border-radius: 22px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(520px 260px at 16% 28%, rgba(0,191,255,.35), transparent 60%),
+        radial-gradient(520px 260px at 84% 22%, rgba(255,215,0,.22), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      padding: 18px;
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+
+    .bankcard .row{ display:flex; align-items:center; justify-content:space-between; gap: 10px; }
+
+    .bankcard .chip{
+      width: 44px; height: 34px; border-radius: 10px;
+      background: rgba(240,198,106,.18);
+      border: 1px solid rgba(240,198,106,.28);
+    }
+
+    .bankcard .net{ display:flex; align-items:center; gap: 8px; color: rgba(243,246,255,.86); font-weight: 800; font-size: 12px; letter-spacing: .4px; }
+
+    .bankcard .num{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 18px;
+      letter-spacing: 3.2px;
+      color: rgba(243,246,255,.92);
+    }
+
+    .bankcard .name{ font-weight: 800; color: rgba(243,246,255,.92); letter-spacing: .2px; }
+
+    .bankcard .meta{ display:flex; align-items:center; justify-content:space-between; color: rgba(243,246,255,.72); font-size: 12px; margin-top: 6px; }
+
+    /* Actions + activity */
+    .twocol{ display:grid; grid-template-columns: 1.15fr .85fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 980px){ .twocol{ grid-template-columns: 1fr; } }
+
+    .actions{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 520px){ .actions{ grid-template-columns: 1fr; } }
+
+    .actionbtn{
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      color: rgba(243,246,255,.85);
+      font-weight: 800;
+      font-size: 13px;
+      display:flex; align-items:center; justify-content:center; gap: 10px;
+      transition: .2s ease;
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    .actionbtn i{ color: rgba(243,246,255,.78); }
+
+    .actionbtn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.10);
+    }
+
+    .primaryCta{ margin-top: 12px; width: 100%; }
+
+    .activity{ margin-top: 10px; display:flex; flex-direction:column; gap: 10px; }
+
+    .item{
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+    }
+
+    .item .l{ display:flex; align-items:center; gap: 10px; min-width: 0;}
+
+    .badge{
+      width: 34px; height: 34px;
+      display:grid; place-items:center;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: rgba(243,246,255,.86);
+      flex: 0 0 auto;
+    }
+
+    .item b{ display:block; font-size: 13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width: 260px; }
+    .item small{ display:block; margin-top: 2px; color: var(--muted); }
+    .item .r{ text-align:right; }
+    .item .r span{ display:block; font-weight: 900; }
+    .item .r em{ font-style: normal; color: var(--muted); font-size: 12px; }
+
+    /* Table */
+    .table{
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+    }
+
+    .table th, .table td{
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size: 13px;
+      color: rgba(243,246,255,.86);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .table th{ font-size: 12px; color: rgba(243,246,255,.70); letter-spacing: .3px; }
+    .table tr:last-child td{ border-bottom: 0; }
+
+    /* Timeline */
+    .timeline{ display:flex; flex-direction:column; gap: 10px; margin-top: 12px; }
+
+    .step{
+      display:flex; gap: 12px; align-items:flex-start;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+    }
+
+    .dot{
+      width: 12px; height: 12px; border-radius: 999px;
+      margin-top: 4px;
+      background: rgba(243,246,255,.35);
+      border: 1px solid rgba(255,255,255,.22);
+      flex: 0 0 auto;
+    }
+
+    .step.done .dot{ background: rgba(53,208,127,.55); border-color: rgba(53,208,127,.45); }
+    .step.now .dot{ background: rgba(240,198,106,.65); border-color: rgba(240,198,106,.55); }
+
+    .step h4{ margin:0; font-size: 13.5px; }
+    .step p{ margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+    /* Settings UI */
+    .setting-grid{ display:flex; flex-direction:column; gap: 10px; }
+    .setting-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .setting-row b{ display:block; font-size: 13.5px; letter-spacing: .1px; }
+    .setting-row .small{ margin-top: 4px; }
+
+    .switch{ position: relative; width: 48px; height: 28px; flex: 0 0 auto; }
+    .switch input{ opacity: 0; width: 0; height: 0; position:absolute; }
+    .switch .track{
+      position:absolute; inset:0;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      transition: .2s ease;
+    }
+    .switch .track::after{
+      content:"";
+      position:absolute;
+      top: 50%;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      transform: translateY(-50%);
+      background: rgba(243,246,255,.92);
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      transition: .2s ease;
+    }
+    .switch input:checked + .track{
+      background: rgba(53,208,127,.18);
+      border-color: rgba(53,208,127,.35);
+    }
+    .switch input:checked + .track::after{ left: 23px; background: rgba(10,15,31,.95); }
+
+    .control{
+      min-width: 220px;
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      align-items:flex-end;
+    }
+    .select{
+      width: 220px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    input[type="range"]{
+      width: 220px;
+      accent-color: var(--brand2); /* Золотой для ползунка */
+    }
+
+    .btnline{ display:flex; justify-content:flex-end; gap: 10px; margin-top: 14px; flex-wrap:wrap; }
+    .btnline .btn{ width:auto; padding: 10px 14px; }
+
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 120;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-md);
+      color: rgba(243,246,255,.92);
+      font-weight: 700;
+      display:none;
+    }
+
+    /* Compact mode */
+    .compact .content .panel{ padding: 16px; }
+    .compact .kpi{ padding: 12px; }
+    .compact .bankcard{ height: 196px; }
+    .compact .actions{ gap: 8px; }
+    .compact .item{ padding: 10px 10px; }
+
+    /* Support modal */
+    .modal{
+      position: fixed;
+      inset: 0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,31,63,.62); /* Адаптировано под синий */
+      backdrop-filter: blur(12px);
+      z-index: 130;
+      padding: 16px;
+    }
+
+    .modal__card{
+      width: min(560px, 100%);
+      border-radius: 24px;
+      padding: 18px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal__head{ display:flex; align-items:flex-start; justify-content:space-between; gap: 12px; }
+    .modal__head h3{ margin:0; font-size: 18px; letter-spacing:-0.2px; }
+    .modal__head p{ margin:6px 0 0; color: var(--muted); font-size: 13px; line-height:1.45; }
+
+    .iconbtn{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: rgba(243,246,255,.88);
+      display:grid; place-items:center;
+      cursor:pointer;
+      transition: .2s ease;
+      flex: 0 0 auto;
+    }
+    .iconbtn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.18); }
+
+    .contact{
+      margin-top: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--stroke);
+    }
+
+    .contact .left{ display:flex; flex-direction:column; gap: 4px; }
+    .contact .left a{ color: rgba(243,246,255,.92); font-weight: 800; }
+    .contact .right{ display:flex; gap: 10px; align-items:center; }
+
+    .waBtn{
+      width:auto;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: rgba(243,246,255,.92);
+      font-weight: 900;
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+      cursor:pointer;
+      transition: .2s ease;
+    }
+    .waBtn i{ color: #25D366; }
+    .waBtn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.18); }
+
+    /* Footer */
+    footer{
+      border-top: 1px solid var(--stroke);
+      background: rgba(0,31,63,.55); /* Адаптировано под синий */
+      backdrop-filter: blur(18px);
+      color: rgba(243,246,255,.72);
+      font-size: 12.5px;
+      margin-top: 34px;
+    }
+
+    .footer{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap:wrap;
+    }
+
+    .legal{
+      width: 100%;
+      margin-top: 8px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: rgba(243,246,255,.55);
+    }
+
+    /* Overlay */
+    .overlay{
+      position: fixed;
+      inset: 0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,31,63,.62); /* Адаптировано под синий */
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .loader{
+      width: 320px;
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .spinner{
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      border: 3px solid rgba(243,246,255,.22);
+      border-top-color: rgba(243,246,255,.92);
+      animation: spin .9s linear infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg);} }
+
+    .loader b{ display:block; font-size: 14px; }
+    .loader p{ margin: 6px 0 0; color: var(--muted); font-size: 12.8px; line-height: 1.45;}
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand__mark"><i class="fa-solid fa-building-columns"></i></div>
+        <div class="brand__name">
+          <strong>Национальный Банк Казахстана</strong>
+          <span>Сберегательный счёт</span>
+        </div>
+      </div>
+
+      <div class="pill" title="Для презентации / прототипа">
+        <i class="fa-solid fa-shield-halved"></i>
+        Персональные данные под защитой НБК
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#!" data-nav="home">Главная</a></li>
+          <li><a href="#!" data-nav="services">Услуги</a></li>
+          <li><a href="#!" data-nav="support">Поддержка</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- LOGIN -->
+    <section id="login-page" class="grid login">
+      <div class="hero">
+        <div class="hero__inner">
+          <div>
+            <span class="pill"><i class="fa-solid fa-sparkles"></i> Премиальный интерфейс</span>
+            <h1 style="margin-top:12px;">Открытие депозита и доступ к средствам — в одном кабинете</h1>
+
+            <div class="statrow">
+              <div class="stat"><b>24/7</b><span>доступ к статусу заявки</span></div>
+              <div class="stat"><b>2 шага</b><span>вход и проверка</span></div>
+              <div class="stat"><b>Безопасно</b><span>используется 3D secure</span></div>
+            </div>
+          </div>
+
+          <div class="pill"><i class="fa-solid fa-lock"></i> Данные не отправляются и не сохраняются</div>
+        </div>
+      </div>
+
+      <div class="card loginbox">
+        <div class="card__inner">
+          <h2>Вход в кабинет</h2>
+          <p class="sub">Заполните поля.</p>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="phone">Телефон</label>
+              <div class="input">
+                <i class="fa-solid fa-phone"></i>
+                <input id="phone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required />
+              </div>
+              <div class="hint">Пример: +7 700 000 00 00</div>
+            </div>
+
+            <div class="field">
+              <label for="fullname">Имя и фамилия (латиница)</label>
+              <div class="input">
+                <i class="fa-solid fa-user"></i>
+                <input id="fullname" type="text" placeholder="Ivan Petrov" pattern="[A-Za-z ]+" required />
+              </div>
+              <div class="hint">Только English letters.</div>
+            </div>
+
+            <div class="field">
+              <label for="iin">Ваш ИИН</label>
+              <div class="input">
+                <i class="fa-solid fa-id-card"></i>
+                <input id="iin" type="text" placeholder="XXXXXXXXXXXX" pattern="\d{12}" required />
+              </div>
+              <div class="hint">12-значный номер</div>
+            </div>
+
+            <div class="field">
+              <label for="pin">PIN</label>
+              <div class="input">
+                <i class="fa-solid fa-key"></i>
+                <input id="pin" type="password" placeholder="••••••" minlength="4" required />
+              </div>
+              <div class="hint">Используется только для проверки заполненности поля.</div>
+            </div>
+
+            <div class="field">
+              <label for="choice">Действие</label>
+              <div class="input">
+                <i class="fa-solid fa-list-check"></i>
+                <select id="choice" required>
+                  <option value="">Выберите действие</option>
+                  <option value="open">Открытие счета</option>
+                  <option value="compensation">Получение компенсации</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="procedure-div" class="field" style="display:none;">
+              <label for="procedure">Номер процедуры</label>
+              <div class="input">
+                <i class="fa-solid fa-hashtag"></i>
+                <input id="procedure" type="text" placeholder="Напр.: PR-2026-001" />
+              </div>
+            </div>
+
+            <div class="btnrow">
+              <button class="btn primary" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Войти</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN -->
+    <section id="main-page" class="app">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="side">
+            <div class="profile">
+              <div class="profile__left">
+                <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                <div class="who">
+                  <b id="profile-name">Пользователь</b>
+                  <span id="profile-phone">+7 (000) 000-00-00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidemenu">
+              <a class="sidelink active" href="#!" data-page="overview"><i class="fa-solid fa-grid-2"></i> Обзор</a>
+              <a class="sidelink" href="#!" data-page="status"><i class="fa-solid fa-file-circle-check"></i> Статус внесения средств</a>
+              <a class="sidelink" href="#!" data-page="ops"><i class="fa-solid fa-receipt"></i> Операции</a>
+              <a class="sidelink" href="#!" data-page="apps"><i class="fa-solid fa-file-lines"></i> Заявки</a>
+              <a class="sidelink" href="#!" data-page="settings"><i class="fa-solid fa-gear"></i> Настройки</a>
+              <a class="sidelink" href="#!" id="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Выход</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="card">
+          <div class="panel">
+
+            <!-- PAGE: OVERVIEW -->
+            <div id="page-overview">
+              <div class="headline">
+                <div>
+                  <h2>Личный кабинет</h2>
+                  <p>Онлайн.</p>
+                </div>
+                <span class="pill"><i class="fa-solid fa-calendar-day"></i> <span id="today"></span></span>
+              </div>
+
+              <div class="kpis">
+                <div class="kpi">
+                  <div class="top">
+                    <span>Доступный баланс</span>
+                    <i class="fa-solid fa-coins"></i>
+                  </div>
+                  <div class="amount" id="balance-amount" data-value="0.00 KZT">0.00 KZT</div>
+                  <div class="small">Баланс сберегательного счёта.</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="top">
+                    <span>Статус заявки</span>
+                    <i class="fa-solid fa-file-circle-check"></i>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px; margin-top: 6px;">
+                    <span class="tag success"><i class="fa-solid fa-check"></i> Проверка пройдена</span>
+                  </div>
+                  <div class="small">Можно подставить нужный статус.</div>
+                </div>
+
+                <div class="kpi">
+                  <div class="top">
+                    <span>Процедура</span>
+                    <i class="fa-solid fa-hashtag"></i>
+                  </div>
+                  <div class="amount" style="font-size: 22px; letter-spacing:-0.2px;" id="proc-label">—</div>
+                  <div class="small">Заполняется при выборе “Обналичить депозит”.</div>
+                </div>
+              </div>
+
+              <div class="twocol">
+                <div>
+                  <div class="bankcard" aria-label="Виртуальная карта">
+                    <div class="row">
+                      <div class="net"><i class="fa-solid fa-signal"></i> Virtual Card</div>
+                      <div class="chip"></div>
+                    </div>
+
+                    <div>
+                      <div class="num">4441 11581 7980 2134</div>
+                      <div class="meta">
+                        <span>VALID THRU 12/29</span>
+                        <span>CVV •••</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="name" id="card-name">Ivan Petrov</div>
+                      <div class="meta"><span>NBK• Client Card</span><span>Platinum</span></div>
+                    </div>
+                  </div>
+
+                  <div class="actions" aria-label="Быстрые действия">
+                    <div class="actionbtn" id="withdraw-btn"><i class="fa-solid fa-arrow-up-right-dots"></i> Вывод средств</div>
+                    <div class="actionbtn" id="transfer-btn"><i class="fa-solid fa-right-left"></i> Перевод</div>
+                    <div class="actionbtn" id="mobile-btn"><i class="fa-solid fa-mobile-screen"></i> Мобильная связь</div>
+                    <div class="actionbtn" id="utilities-btn"><i class="fa-solid fa-house"></i> Коммунальные</div>
+                    <div class="actionbtn" id="cash-deposit-btn"><i class="fa-solid fa-money-bill-wave"></i> Пополнение счёта наличными</div>
+                  </div>
+
+                  <button class="btn primary primaryCta" type="button" id="cta">
+                    <i class="fa-brands fa-whatsapp"></i> Связаться с персональным менеджером
+                  </button>
+                  <div class="hint" style="margin-top: 8px;">При нажатии откроется WhatsApp с готовым сообщением.</div>
+                </div>
+
+                <div>
+                  <div class="kpi" style="height: 100%;">
+                    <div class="top">
+                      <span>Последняя активность</span>
+                      <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+
+                    <div class="activity">
+                      <div class="item">
+                        <div class="l">
+                          <div class="badge"><i class="fa-solid fa-shield"></i></div>
+                          <div>
+                            <b>Проверка данных</b>
+                            <small>Автоматическая валидация</small>
+                          </div>
+                        </div>
+                        <div class="r">
+                          <span>OK</span>
+                          <em>только что</em>
+                        </div>
+                      </div>
+
+                      <div class="item">
+                        <div class="l">
+                          <div class="badge"><i class="fa-solid fa-file-invoice"></i></div>
+                          <div>
+                            <b>Создана заявка</b>
+                            <small>Статус: в обработке</small>
+                          </div>
+                        </div>
+                        <div class="r">
+                          <span>#1024</span>
+                          <em>сегодня</em>
+                        </div>
+                      </div>
+
+                      <div class="item">
+                        <div class="l">
+                          <div class="badge"><i class="fa-solid fa-comment-dots"></i></div>
+                          <div>
+                            <b>Сообщение поддержки</b>
+                            <small>Шаблонное уведомление</small>
+                          </div>
+                        </div>
+                        <div class="r">
+                          <span>1</span>
+                          <em>новое</em>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAGE: STATUS -->
+            <div id="page-status" style="display:none;">
+              <div class="headline">
+                <div>
+                  <h2>Статус пополнения</h2>
+                  <p>Этапы обработки заявки и текущий прогресс.</p>
+                </div>
+                <span class="tag success"><i class="fa-solid fa-check"></i> Активно</span>
+              </div>
+
+              <div class="kpis" style="grid-template-columns: 1fr 1fr 1fr;">
+                <div class="kpi">
+                  <div class="top"><span>Номер заявки</span><i class="fa-solid fa-hashtag"></i></div>
+                  <div class="amount" style="font-size: 22px;">#1024</div>
+                  <div class="small">Дата: <span class="muted">сегодня</span></div>
+                </div>
+
+                <div class="kpi">
+                  <div class="top"><span>Сумма пополнения</span><i class="fa-solid fa-sack-dollar"></i></div>
+                  <div class="amount" id="comp-amount" style="font-size: 22px;" data-value="0.00 KZT">0.00 KZT</div>
+                  <div class="small">Статус: <span class="muted">в обработке</span></div>
+                </div>
+
+                <div class="kpi">
+                  <div class="top"><span>Канал связи</span><i class="fa-brands fa-whatsapp"></i></div>
+                  <button class="btn ghost" type="button" id="cta2"><i class="fa-brands fa-whatsapp"></i> Написать в WhatsApp</button>
+                  <div class="small">Откроется чат с готовым сообщением.</div>
+                </div>
+              </div>
+
+              <div class="kpi" style="margin-top:12px;">
+                <div class="top"><span>Этапы</span><i class="fa-solid fa-route"></i></div>
+                <div class="timeline">
+                  <div class="step done">
+                    <div class="dot"></div>
+                    <div>
+                      <h4>Заявка принята</h4>
+                      <p>Данные получены и зарегистрированы в системе.</p>
+                    </div>
+                  </div>
+                  <div class="step done">
+                    <div class="dot"></div>
+                    <div>
+                      <h4>Проверка документов</h4>
+                      <p>Валидация реквизитов и подтверждающих материалов.</p>
+                    </div>
+                  </div>
+                  <div class="step now">
+                    <div class="dot"></div>
+                    <div>
+                      <h4>Расчёт комиссии</h4>
+                      <p>Финальная сверка сумм и подготовка к пополнению.</p>
+                    </div>
+                  </div>
+                  <div class="step">
+                    <div class="dot"></div>
+                    <div>
+                      <h4>Зачисление</h4>
+                      <p>После подтверждения личности по банковской системы, будет сформирован перевод.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAGE: OPERATIONS -->
+            <div id="page-ops" style="display:none;">
+              <div class="headline">
+                <div>
+                  <h2>Операции</h2>
+                  <p>История операций и движений по счёту.</p>
+                </div>
+                <span class="pill"><i class="fa-solid fa-filter"></i> Фильтр</span>
+              </div>
+
+              <div class="kpi">
+                <div class="top"><span>История операций</span><i class="fa-solid fa-receipt"></i></div>
+                <div style="overflow:auto;">
+                  <table class="table" aria-label="Таблица операций">
+                    <thead>
+                      <tr>
+                        <th>Дата</th>
+                        <th>Описание</th>
+                        <th>Категория</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="muted">Сегодня</td>
+                        <td>Заявка #1024</td>
+                        <td class="muted">Пополнение</td>
+                        <td>+7 400 000.00 KZT</td>
+                        <td><span class="tag warning"><i class="fa-solid fa-clock"></i> В обработке</span></td>
+                      </tr>
+                      <tr>
+                        <td class="muted">Сегодня</td>
+                        <td>Проверка реквизитов</td>
+                        <td class="muted">Сервис</td>
+                        <td class="muted">0.00 KZT</td>
+                        <td><span class="tag success"><i class="fa-solid fa-check"></i> Выполнено</span></td>
+                      </tr>
+                      <tr>
+                        <td class="muted">Сегодня</td>
+                        <td>Создание профиля</td>
+                        <td class="muted">Сервис</td>
+                        <td class="muted">0.00 KZT</td>
+                        <td><span class="tag success"><i class="fa-solid fa-check"></i> Выполнено</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAGE: APPLICATIONS -->
+            <div id="page-apps" style="display:none;">
+              <div class="headline">
+                <div>
+                  <h2>Заявки</h2>
+                  <p>Список заявок и таймлайн обработки.</p>
+                </div>
+                <span class="pill"><i class="fa-solid fa-file-lines"></i> 1 активная</span>
+              </div>
+
+              <div class="kpi">
+                <div class="top"><span>Заявка #1024</span><i class="fa-solid fa-file-circle-check"></i></div>
+                <div class="timeline">
+                  <div class="step done"><div class="dot"></div><div><h4>Создана</h4><p>Заявка зарегистрирована в системе.</p></div></div>
+                  <div class="step done"><div class="dot"></div><div><h4>Проверка</h4><p>Проверка документов и реквизитов завершена.</p></div></div>
+                  <div class="step now"><div class="dot"></div><div><h4>Обработка</h4><p>Идёт расчёт и подготовка решения.</p></div></div>
+                  <div class="step"><div class="dot"></div><div><h4>Решение</h4><p>После обработки будет сформировано уведомление.</p></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAGE: SETTINGS -->
+            <div id="page-settings" style="display:none;">
+              <div class="headline">
+                <div>
+                  <h2>Настройки</h2>
+                  <p>Параметры профиля и уведомлений.</p>
+                </div>
+              </div>
+
+              <div class="kpi">
+                <div class="top"><span>Интерфейс</span><i class="fa-solid fa-sliders"></i></div>
+                <div class="setting-grid">
+                  <div class="setting-row">
+                    <div>
+                      <b>Компактный режим</b>
+                      <div class="small">Уменьшает отступы и делает блоки плотнее.</div>
+                    </div>
+                    <label class="switch" title="Компактный режим">
+                      <input type="checkbox" id="set-compact" />
+                      <span class="track"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <b>Показывать баланс</b>
+                      <div class="small">Скрывает суммы на экране “Обзор” и “Статус пополнения”.</div>
+                    </div>
+                    <label class="switch" title="Показывать баланс">
+                      <input type="checkbox" id="set-show-balance" checked />
+                      <span class="track"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi" style="margin-top:12px;">
+                <div class="top"><span>Язык</span><i class="fa-solid fa-language"></i></div>
+                <div class="setting-grid">
+                  <div class="setting-row">
+                    <div>
+                      <b>Язык интерфейса</b>
+                      <div class="small">Текущий: <span id="lang-label" class="muted">Русский</span></div>
+                    </div>
+                    <div class="control">
+                      <select id="set-language" class="select" aria-label="Язык">
+                        <option value="ru">Русский</option>
+                        <option value="kk">Қазақша</option>
+                        <option value="en">English</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi" style="margin-top:12px;">
+                <div class="top"><span>Лимиты</span><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="setting-grid">
+                  <div class="setting-row">
+                    <div>
+                      <b>Дневной лимит</b>
+                      <div class="small">Значение: <span id="limit-daily-out" class="muted">—</span></div>
+                    </div>
+                    <div class="control">
+                      <input id="set-limit-daily" type="range" min="0" max="50000000" step="500000" />
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <b>Лимит на одну операцию</b>
+                      <div class="small">Значение: <span id="limit-single-out" class="muted">—</span></div>
+                    </div>
+                    <div class="control">
+                      <input id="set-limit-single" type="range" min="0" max="20000000" step="250000" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi" style="margin-top:12px;">
+                <div class="top"><span>Уведомления</span><i class="fa-solid fa-bell"></i></div>
+                <div class="setting-grid">
+                  <div class="setting-row">
+                    <div>
+                      <b>Push-уведомления</b>
+                      <div class="small">О статусе заявок и изменениях.</div>
+                    </div>
+                    <label class="switch" title="Push-уведомления">
+                      <input type="checkbox" id="set-notif-push" checked />
+                      <span class="track"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <b>Email-уведомления</b>
+                      <div class="small">Резервный канал сообщений.</div>
+                    </div>
+                    <label class="switch" title="Email-уведомления">
+                      <input type="checkbox" id="set-notif-email" />
+                      <span class="track"></span>
+                    </label>
+                  </div>
+
+                  <div class="btnline">
+                    <button class="btn primary" type="button" id="settings-save"><i class="fa-solid fa-check"></i> Сохранить</button>
+                    <button class="btn ghost" type="button" id="settings-reset"><i class="fa-solid fa-rotate-left"></i> Сбросить</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </section>
+
+  </div>
+
+  <footer>
+    <div class="footer">
+      <div>© 2026 Национальный Банк Казахстана</div>
+      <div style="display:flex; gap: 14px; color: rgba(243,246,255,.68);">
+        <a href="#!">Политика</a>
+        <a href="#!">Условия</a>
+        <a href="#!">Контакты</a>
+      </div>
+      <div class="legal">
+        Центральный аппарат НБК Z00A9G3, Астана, проспект Мәңгілік Ел, 64.
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal" id="support-modal" aria-hidden="true">
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="support-title">
+      <div class="modal__head">
+        <div>
+          <h3 id="support-title">Поддержка</h3>
+          <p>Свяжитесь с оператором по телефону или напишите в WhatsApp.</p>
+        </div>
+        <button class="iconbtn" type="button" id="support-close" aria-label="Закрыть">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="contact" style="margin-top: 14px;">
+        <div class="left">
+          <div class="small">Телефон поддержки</div>
+          <a href="tel:+77474418637" id="support-phone">+7 747 441 86 37</a>
+        </div>
+        <div class="right">
+          <button class="waBtn" type="button" id="support-wa" title="Открыть WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="hint" style="margin-top: 10px;">Нажмите WhatsApp, чтобы открыть переписку с готовым сообщением.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="cash-deposit-modal" aria-hidden="true">
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="cash-deposit-title">
+      <div class="modal__head">
+        <div>
+          <h3 id="cash-deposit-title">Пополнение счёта наличными</h3>
+          <p>Заполните данные для пополнения.</p>
+        </div>
+        <button class="iconbtn" type="button" id="cash-deposit-close" aria-label="Закрыть">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="cash-deposit-form" novalidate>
+        <div class="field">
+          <label for="deposit-fio">ФИО</label>
+          <div class="input">
+            <i class="fa-solid fa-user"></i>
+            <input id="deposit-fio" type="text" placeholder="Иванов Иван Иванович" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit-city">Город</label>
+          <div class="input">
+            <i class="fa-solid fa-city"></i>
+            <input id="deposit-city" type="text" placeholder="Астана" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit-amount">Сумма</label>
+          <div class="input">
+            <i class="fa-solid fa-tenge-sign"></i>
+            <input id="deposit-amount" type="number" placeholder="1000000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit-purpose">Цель пополнения</label>
+          <div class="input">
+            <i class="fa-solid fa-comment"></i>
+            <input id="deposit-purpose" type="text" placeholder="Для декларации средств" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit-method">Вариант пополнения</label>
+          <div class="input">
+            <i class="fa-solid fa-list-check"></i>
+            <select id="deposit-method" required>
+              <option value="">Выберите вариант</option>
+              <option value="office">В офисе НБК г. Астана</option>
+              <option value="manager">Через персонального менеджера</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="manager-contact" style="display:none; margin-top: 16px;">
+          <button class="btn primary" type="button" id="contact-manager"><i class="fa-brands fa-whatsapp"></i> Связаться с персональным менеджером</button>
+        </div>
+
+        <div class="btnrow" style="margin-top: 16px;">
+          <button class="btn primary" type="submit"><i class="fa-solid fa-check"></i> Подтвердить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-live="polite" aria-busy="true">
+    <div class="loader">
+      <div class="spinner"></div>
+      <b>Проверяем данные…</b>
+      <p>Анимация. Реальные запросы не выполняются.</p>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const form = document.getElementById('login-form');
+    const choice = document.getElementById('choice');
+    const procedureDiv = document.getElementById('procedure-div');
+    const procedure = document.getElementById('procedure');
+
+    const loginPage = document.getElementById('login-page');
+    const mainPage = document.getElementById('main-page');
+    const overlay = document.getElementById('overlay');
+
+    const profileName = document.getElementById('profile-name');
+    const profilePhone = document.getElementById('profile-phone');
+    const cardName = document.getElementById('card-name');
+    const today = document.getElementById('today');
+    const procLabel = document.getElementById('proc-label');
+
+    const logoutBtn = document.getElementById('logout');
+
+    const cta = document.getElementById('cta');
+    const cta2 = document.getElementById('cta2');
+
+    const pageOverview = document.getElementById('page-overview');
+    const pageStatus = document.getElementById('page-status');
+    const pageOps = document.getElementById('page-ops');
+    const pageApps = document.getElementById('page-apps');
+    const pageSettings = document.getElementById('page-settings');
+
+    const navLinks = Array.from(document.querySelectorAll('[data-page]'));
+
+    const cashDepositBtn = document.getElementById('cash-deposit-btn');
+    const cashDepositModal = document.getElementById('cash-deposit-modal');
+    const cashDepositClose = document.getElementById('cash-deposit-close');
+    const depositMethod = document.getElementById('deposit-method');
+    const managerContact = document.getElementById('manager-contact');
+    const contactManager = document.getElementById('contact-manager');
+    const cashDepositForm = document.getElementById('cash-deposit-form');
+
+    // Toast
+    const toast = document.getElementById('toast');
+    function showToast(msg){
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.style.display = 'none'; }, 2200);
+    }
+
+    // Helpers
+    function showOverlay(on){
+      overlay.style.display = on ? 'flex' : 'none';
+      document.body.style.overflow = on ? 'hidden' : '';
+    }
+
+    function setPage(key){
+      const pages = {
+        overview: pageOverview,
+        status: pageStatus,
+        ops: pageOps,
+        apps: pageApps,
+        settings: pageSettings,
+      };
+
+      Object.values(pages).forEach(el => { if (el) el.style.display = 'none'; });
+      if (pages[key]) pages[key].style.display = 'block';
+
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === key));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWhatsAppWithText(text){
+      const phone = '77474418637';
+      const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text || '');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function openWhatsAppCompensation(){
+      openWhatsAppWithText('Хочу получить компенсацию');
+    }
+
+    function openWhatsAppSupport(){
+      // Сообщение можно поменять под вашу презентацию
+      openWhatsAppWithText('Здравствуйте! Нужна поддержка.');
+    }
+
+    function openWhatsAppDeposit(){
+      openWhatsAppWithText('Добрый день, хочу пополнить счёт для декларации средств.');
+    }
+
+    // Navigation (sidebar)
+    navLinks.forEach(a => {
+      a.addEventListener('click', (e) => {
+        const key = a.dataset.page;
+        if (!key) return;
+        e.preventDefault();
+        setPage(key);
+      });
+    });
+
+    // Top navigation (header)
+    const topNavLinks = Array.from(document.querySelectorAll('[data-nav]'));
+    const supportModal = document.getElementById('support-modal');
+    const supportClose = document.getElementById('support-close');
+    const supportWa = document.getElementById('support-wa');
+
+    function openSupport(){
+      if (!supportModal) return;
+      supportModal.style.display = 'flex';
+      supportModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSupport(){
+      if (!supportModal) return;
+      supportModal.style.display = 'none';
+      supportModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (supportClose) supportClose.addEventListener('click', closeSupport);
+    if (supportModal) {
+      supportModal.addEventListener('click', (e) => {
+        if (e.target === supportModal) closeSupport();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSupport();
+    });
+
+    if (supportWa) supportWa.addEventListener('click', openWhatsAppSupport);
+
+    topNavLinks.forEach(a => {
+      a.addEventListener('click', (e) => {
+        const key = a.dataset.nav;
+        if (!key) return;
+        e.preventDefault();
+
+        if (key === 'support') {
+          openSupport();
+          return;
+        }
+
+        // Для демонстрации — просто уведомление
+        showToast(key === 'services' ? 'Раздел “Услуги” (демо)' : 'Главная (демо)');
+      });
+    });
+
+    // Date
+    try {
+      const d = new Date();
+      today.textContent = d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+    } catch (e) {
+      today.textContent = '';
+    }
+
+    // Choice logic
+    choice.addEventListener('change', () => {
+      const isComp = choice.value === 'compensation';
+      procedureDiv.style.display = isComp ? 'block' : 'none';
+      procedure.required = isComp;
+    });
+
+    // Login
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const phoneVal = document.getElementById('phone').value.trim();
+      const nameVal = document.getElementById('fullname').value.trim();
+      const procVal = (procedure.value || '').trim();
+
+      showOverlay(true);
+
+      setTimeout(() => {
+        showOverlay(false);
+
+        profileName.textContent = nameVal || 'Пользователь';
+        profilePhone.textContent = phoneVal || '+7 (000) 000-00-00';
+        cardName.textContent = nameVal || 'Пользователь';
+
+        procLabel.textContent = (choice.value === 'compensation' && procVal) ? procVal : '—';
+
+        loginPage.style.display = 'none';
+        mainPage.style.display = 'grid';
+        setPage('overview');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 900);
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      mainPage.style.display = 'none';
+      loginPage.style.display = 'grid';
+
+      form.reset();
+      procedureDiv.style.display = 'none';
+      procedure.required = false;
+      procLabel.textContent = '—';
+
+      // Reset nav state
+      navLinks.forEach(a => a.classList.remove('active'));
+      const first = document.querySelector('[data-page="overview"]');
+      if (first) first.classList.add('active');
+
+      pageOverview.style.display = 'block';
+      pageStatus.style.display = 'none';
+      pageOps.style.display = 'none';
+      pageApps.style.display = 'none';
+      pageSettings.style.display = 'none';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // WhatsApp
+    if (cta) cta.addEventListener('click', openWhatsAppCompensation);
+    if (cta2) cta2.addEventListener('click', openWhatsAppCompensation);
+
+    // Action buttons (demo alerts)
+    document.getElementById('withdraw-btn')?.addEventListener('click', () => showToast('Вывод средств (демо)'));
+    document.getElementById('transfer-btn')?.addEventListener('click', () => showToast('Перевод (демо)'));
+    document.getElementById('mobile-btn')?.addEventListener('click', () => showToast('Мобильная связь (демо)'));
+    document.getElementById('utilities-btn')?.addEventListener('click', () => showToast('Коммунальные (демо)'));
+
+    // Cash deposit modal
+    function openCashDeposit(){
+      if (!cashDepositModal) return;
+      cashDepositModal.style.display = 'flex';
+      cashDepositModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCashDeposit(){
+      if (!cashDepositModal) return;
+      cashDepositModal.style.display = 'none';
+      cashDepositModal.setAttribute('aria-hidden', 'true');
+      cashDepositForm.reset();
+      managerContact.style.display = 'none';
+    }
+
+    if (cashDepositBtn) cashDepositBtn.addEventListener('click', openCashDeposit);
+    if (cashDepositClose) cashDepositClose.addEventListener('click', closeCashDeposit);
+    if (cashDepositModal) {
+      cashDepositModal.addEventListener('click', (e) => {
+        if (e.target === cashDepositModal) closeCashDeposit();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCashDeposit();
+    });
+
+    if (depositMethod) depositMethod.addEventListener('change', () => {
+      managerContact.style.display = depositMethod.value === 'manager' ? 'block' : 'none';
+    });
+
+    if (contactManager) contactManager.addEventListener('click', openWhatsAppDeposit);
+
+    if (cashDepositForm) cashDepositForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!cashDepositForm.checkValidity()) {
+        cashDepositForm.reportValidity();
+        return;
+      }
+      const amountVal = document.getElementById('deposit-amount').value;
+      if (amountVal) {
+        const formattedAmount = Number(amountVal).toLocaleString('ru-RU') + ' KZT';
+        const compAmount = document.getElementById('comp-amount');
+        compAmount.textContent = formattedAmount;
+        compAmount.dataset.value = formattedAmount;
+      }
+      showToast('Заявка на пополнение отправлена (демо)');
+      closeCashDeposit();
+    });
+
+    // Settings
+    const SETTINGS_KEY = 'drb_settings_v1';
+    const defaultSettings = {
+      compact: false,
+      showBalance: true,
+      notifPush: true,
+      notifEmail: false,
+      language: 'ru',
+      limitDaily: 5000000,
+      limitSingle: 1000000,
+    };
+
+    function loadSettings(){
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...defaultSettings };
+        const parsed = JSON.parse(raw);
+        return { ...defaultSettings, ...parsed };
+      } catch (e) {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveSettings(s){
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function fmtKZT(n){
+      try {
+        return Number(n).toLocaleString('ru-RU') + ' KZT';
+      } catch (e) {
+        return String(n) + ' KZT';
+      }
+    }
+
+    function applySettings(s){
+      document.body.classList.toggle('compact', !!s.compact);
+
+      // amounts masking
+      const bal = document.getElementById('balance-amount');
+      if (bal) {
+        if (!bal.dataset.value) bal.dataset.value = bal.textContent.trim();
+        bal.textContent = s.showBalance ? bal.dataset.value : '•••••••• KZT';
+      }
+
+      const comp = document.getElementById('comp-amount');
+      if (comp) {
+        if (!comp.dataset.value) comp.dataset.value = comp.textContent.trim();
+        comp.textContent = s.showBalance ? comp.dataset.value : '•••••••• KZT';
+      }
+
+      // language label
+      const langLabel = document.getElementById('lang-label');
+      const map = { ru: 'Русский', kk: 'Қазақша', en: 'English' };
+      if (langLabel) langLabel.textContent = map[s.language] || 'Русский';
+      document.documentElement.lang = s.language || 'ru';
+
+      // limits outputs
+      const outDaily = document.getElementById('limit-daily-out');
+      const outSingle = document.getElementById('limit-single-out');
+      if (outDaily) outDaily.textContent = fmtKZT(s.limitDaily);
+      if (outSingle) outSingle.textContent = fmtKZT(s.limitSingle);
+    }
+
+    let settings = loadSettings();
+
+    function bindSettingsUI(){
+      const elCompact = document.getElementById('set-compact');
+      const elShowBalance = document.getElementById('set-show-balance');
+      const elLang = document.getElementById('set-language');
+      const elDaily = document.getElementById('set-limit-daily');
+      const elSingle = document.getElementById('set-limit-single');
+      const elPush = document.getElementById('set-notif-push');
+      const elEmail = document.getElementById('set-notif-email');
+      const btnSave = document.getElementById('settings-save');
+      const btnReset = document.getElementById('settings-reset');
+
+      if (!elCompact || !elShowBalance || !elLang || !elDaily || !elSingle || !elPush || !elEmail) return;
+
+      // init
+      elCompact.checked = !!settings.compact;
+      elShowBalance.checked = !!settings.showBalance;
+      elLang.value = settings.language || 'ru';
+      elDaily.value = String(settings.limitDaily ?? defaultSettings.limitDaily);
+      elSingle.value = String(settings.limitSingle ?? defaultSettings.limitSingle);
+      elPush.checked = !!settings.notifPush;
+      elEmail.checked = !!settings.notifEmail;
+
+      const commit = () => {
+        saveSettings(settings);
+        applySettings(settings);
+      };
+
+      elCompact.addEventListener('change', () => { settings.compact = elCompact.checked; commit(); });
+      elShowBalance.addEventListener('change', () => { settings.showBalance = elShowBalance.checked; commit(); });
+      elLang.addEventListener('change', () => { settings.language = elLang.value; commit(); });
+
+      elDaily.addEventListener('input', () => { settings.limitDaily = Number(elDaily.value); applySettings(settings); });
+      elDaily.addEventListener('change', () => { settings.limitDaily = Number(elDaily.value); commit(); });
+
+      elSingle.addEventListener('input', () => { settings.limitSingle = Number(elSingle.value); applySettings(settings); });
+      elSingle.addEventListener('change', () => { settings.limitSingle = Number(elSingle.value); commit(); });
+
+      elPush.addEventListener('change', () => { settings.notifPush = elPush.checked; commit(); });
+      elEmail.addEventListener('change', () => { settings.notifEmail = elEmail.checked; commit(); });
+
+      if (btnSave) btnSave.addEventListener('click', () => { saveSettings(settings); showToast('Настройки сохранены'); });
+      if (btnReset) btnReset.addEventListener('click', () => {
+        settings = { ...defaultSettings };
+        saveSettings(settings);
+        // re-init controls
+        elCompact.checked = !!settings.compact;
+        elShowBalance.checked = !!settings.showBalance;
+        elLang.value = settings.language;
+        elDaily.value = String(settings.limitDaily);
+        elSingle.value = String(settings.limitSingle);
+        elPush.checked = !!settings.notifPush;
+        elEmail.checked = !!settings.notifEmail;
+        applySettings(settings);
+        showToast('Настройки сброшены');
+      });
+
+      applySettings(settings);
+    }
+
+    // Bind settings UI after DOM is ready (already is)
+    bindSettingsUI();
+
+    // Basic runtime tests (console)
+    (function runTests(){
+      const assert = (cond, msg) => { if (!cond) console.error('TEST FAIL:', msg); else console.log('TEST OK:', msg); };
+
+      // existing tests
+      assert(!!form, 'login form exists');
+      assert(!!choice, 'action select exists');
+      assert(!!loginPage && !!mainPage, 'pages exist');
+      assert(!!pageOverview && !!pageStatus && !!pageOps && !!pageApps && !!pageSettings, 'all content pages exist');
+      assert(navLinks.length >= 5, 'sidebar nav links exist');
+      assert(typeof setPage === 'function', 'setPage is a function');
+      assert(typeof openWhatsAppWithText === 'function', 'openWhatsAppWithText is a function');
+      assert(typeof openWhatsAppCompensation === 'function', 'openWhatsAppCompensation is a function');
+      assert(typeof openWhatsAppSupport === 'function', 'openWhatsAppSupport is a function');
+      assert(!!document.getElementById('support-modal'), 'support: modal exists');
+      assert(!!document.getElementById('support-wa'), 'support: WhatsApp button exists');
+      assert(!!document.getElementById('set-compact'), 'settings: compact toggle exists');
+      assert(!!document.getElementById('set-language'), 'settings: language select exists');
+      assert(!!document.getElementById('set-limit-daily'), 'settings: daily limit exists');
+      assert(!!document.getElementById('settings-save'), 'settings: save button exists');
+
+      // new tests
+      const styleText = (document.querySelector('style')?.textContent || '');
+      assert(!styleText.includes('$1'), 'css: no replacement artifacts');
+      assert(topNavLinks.length >= 3, 'top nav links exist');
+      assert(typeof openSupport === 'function' && typeof closeSupport === 'function', 'support: open/close functions exist');
+      assert(typeof showToast === 'function', 'toast: showToast exists');
+    })();
+  </script>
+</body>
+</html>
